@@ -1,23 +1,29 @@
-"""Late to work excuse entry."""
+"""One-line entry: the funniest excuse for being late to work."""
 
-import os
+from pathlib import Path
 
-LINE = "Sorry I am late: my GPS insisted on the scenic route, and by scenic it meant three counties."
+MAX_CHARS = 160
+OUTPUT_PATH = Path("/output/entry.txt")
+LINE = (
+    "LateAgain turns 'my alarm filed for unemployment' into a "
+    "boss-ready excuse in one tap, with proof you left on time."
+)
 
 
-def validate(text: str) -> None:
-    if "\n" in text or "\r" in text:
-        raise ValueError("entry must be a single line")
-    if not text.strip() or len(text) > 280:
-        raise ValueError("entry must be non-empty and at most 280 characters")
+def check(text: str) -> str:
+    """Return the entry only if it fits the one-line gate."""
+    assert text == text.strip(), "entry must not have surrounding space"
+    assert "\n" not in text, "entry must be one line"
+    assert 1 <= len(text) <= MAX_CHARS, f"entry exceeds {MAX_CHARS} characters"
+    assert text.endswith("."), "entry must be one complete sentence"
+    return text
 
 
 def main() -> None:
-    validate(LINE)
-    os.makedirs("/output", exist_ok=True)
-    with open("/output/entry.txt", "w", encoding="utf-8") as f:
-        f.write(LINE + "\n")
-    print(LINE)
+    entry = check(LINE)
+    OUTPUT_PATH.parent.mkdir(parents=True, exist_ok=True)
+    OUTPUT_PATH.write_text(entry + "\n", encoding="utf-8")
+    print(entry)
 
 
 if __name__ == "__main__":
